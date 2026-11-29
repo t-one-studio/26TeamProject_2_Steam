@@ -205,6 +205,8 @@ MonoBehaviour:
   speedDampTime: 0.1
   attackClip: {fileID: 7400000, guid: 8828f1d1d76d37949aeb6bc73eddbcb9, type: 2}
   thumbsUpClip: {fileID: -623603649343465320, guid: 4017bc11b34a42446bf52b570072b26b, type: 3}
+  pointingClip: {fileID: 7400000, guid: 9cf221076f77db447b41b9a4eccf0769, type: 2}
+  thinkingClip: {fileID: 7400000, guid: c8eab091b18bbbe4683f3f0ee1864964, type: 2}
   allowMovementDuringGesture: 1
   allowActionsDuringGesture: 1
 --- !u!114 &8266630481436026970

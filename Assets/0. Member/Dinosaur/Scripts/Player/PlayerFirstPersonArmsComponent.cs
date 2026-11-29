@@ -10,6 +10,12 @@ public class PlayerFirstPersonArmsComponent : MonoBehaviour
 
     private readonly List<Transform> sourceBones = new List<Transform>(); //기존 애니메이션이 움직이는 본
     private readonly List<Transform> viewBones = new List<Transform>(); //본인 시점에 복사할 본
+    private bool pointingPresentation;
+    private Transform pointingArm;
+    private Transform otherArm;
+    private Transform pointingHand;
+    private Vector3 pointingHandRestScale;
+
     private SkinnedMeshRenderer sourceRenderer; //본인 캐릭터의 색상 복사 원본
     private PlayerHealth health; //사망과 탈출 시 표시 해제
     private MaterialPropertyBlock properties; //선택한 캐릭터 색상 복사
@@ -30,6 +36,13 @@ public class PlayerFirstPersonArmsComponent : MonoBehaviour
             if (source == null) continue;
             sourceBones.Add(source);
             viewBones.Add(bone);
+            if (bone.name == "Arm.Up.R") pointingArm = bone;
+            else if (bone.name == "Arm.Up.L") otherArm = bone;
+            else if (bone.name == "Hand.R")
+            {
+                pointingHand = bone;
+                pointingHandRestScale = bone.localScale;
+            }
         }
 
         sourceRenderer = sourceAnimator.GetComponentInChildren<SkinnedMeshRenderer>(true);
@@ -49,6 +62,14 @@ public class PlayerFirstPersonArmsComponent : MonoBehaviour
             path = bone.name + "/" + path;
         }
         return path;
+    }
+
+    internal void setPointingPresentation(bool active)
+    {
+        if (pointingPresentation == active) return;
+        pointingPresentation = active;
+        if (pointingHand != null)
+            pointingHand.localScale = active ? pointingHandRestScale * 1.10f : pointingHandRestScale;
     }
 
     internal void showItem(GameObject item) //팔 표시와 기존 도구 손 추적 연결
@@ -86,12 +107,28 @@ public class PlayerFirstPersonArmsComponent : MonoBehaviour
             if (sourceBones[index] == null || viewBones[index] == null) continue;
             viewBones[index].SetLocalPositionAndRotation(sourceBones[index].localPosition, sourceBones[index].localRotation);
         }
+        if (pointingPresentation)
+        {
+            Transform cameraRig = transform.parent;
+            if (cameraRig != null)
+            {
+                // Shift only the rendered right arm; keep both sleeve openings below the view.
+                offsetArm(pointingArm, cameraRig.TransformVector(new Vector3(0.095f, -0.09f, 0f)));
+                offsetArm(otherArm, cameraRig.TransformVector(Vector3.down * 0.105f));
+            }
+        }
         if (sourceRenderer == null || properties == null) return;
         for (int index = 0; index < materialCount; index++)
         {
             sourceRenderer.GetPropertyBlock(properties, index);
             armsRenderer.SetPropertyBlock(properties, index);
         }
+    }
+
+    private static void offsetArm(Transform arm, Vector3 worldOffset)
+    {
+        if (arm != null && arm.parent != null)
+            arm.localPosition += arm.parent.InverseTransformVector(worldOffset);
     }
 
 }
