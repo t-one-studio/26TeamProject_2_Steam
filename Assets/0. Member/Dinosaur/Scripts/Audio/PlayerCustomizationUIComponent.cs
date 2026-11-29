@@ -26,9 +26,6 @@ public class PlayerCustomizationUIComponent : MonoBehaviour
     [SerializeField] private RectTransform accessoryContent; //현재 장식 목록의 선택 영역
     [SerializeField] private Button accessoryButtonPrefab; //이름과 그림을 표시할 장식 선택 버튼
     [SerializeField] private Button rotatePreviewButton; //정면과 후면 미리보기 전환
-    [SerializeField] private Button applyButton; //변경한 설정 저장
-    [SerializeField] private Button cancelButton; //미적용 변경 취소
-    [SerializeField] private Button defaultsButton; //꾸미기와 설정 기본값 복원
     [SerializeField] private Button closeButton; //미적용 변경을 취소하고 닫기
 
     private readonly List<(int id, Button button, GameObject mark)> accessoryOptions = new(); //현재 카테고리의 장식과 체크 표시
@@ -67,19 +64,13 @@ public class PlayerCustomizationUIComponent : MonoBehaviour
         rotatePreviewButton.onClick.AddListener(rotatePreview);
     }
 
-    internal void bindActions(UnityAction apply, UnityAction close, UnityAction restoreDefaults) //설정창 진입점의 저장과 취소 처리 재사용
+    internal void bindClose(UnityAction close) //설정창 진입점의 저장과 취소 처리 재사용
     {
-        applyButton.onClick.AddListener(apply);
-        cancelButton.onClick.AddListener(close);
-        defaultsButton.onClick.AddListener(restoreDefaults);
         closeButton.onClick.AddListener(close);
     }
 
-    internal void setActionsInteractable(bool interactable) //적용 응답 대기 중 꾸미기 버튼 잠금
+    internal void setCloseInteractable(bool interactable) //적용 응답 대기 중 꾸미기 버튼 잠금
     {
-        applyButton.interactable = interactable;
-        cancelButton.interactable = interactable;
-        defaultsButton.interactable = interactable;
         closeButton.interactable = interactable;
     }
 
@@ -259,7 +250,9 @@ public class PlayerCustomizationUIComponent : MonoBehaviour
         previewCamera.orthographicSize = bounds.extents.y * 1.20f;
         previewCamera.nearClipPlane = 0.01f;
         previewCamera.farClipPlane = Mathf.Max(10f, bounds.size.y * 8f);
-        previewTexture = new RenderTexture(576, 692, 24, RenderTextureFormat.ARGB32);
+        Vector2 previewSize = previewImage.rectTransform.rect.size;
+        int textureHeight = Mathf.Max(64, Mathf.RoundToInt(576f * previewSize.y / Mathf.Max(1f, previewSize.x)));
+        previewTexture = new RenderTexture(576, textureHeight, 24, RenderTextureFormat.ARGB32);
         previewCamera.targetTexture = previewTexture;
         previewImage.texture = previewTexture;
         previewLight = createPreviewLight(cameraObject.transform, "Key light", 5.8f);
